@@ -107,19 +107,14 @@ local move = function(loc)
     w:move(loc)
   end
 end
+-- These URL handlers need to preserve the current app's focus.
+local backgroundUrlSchemes = { raycast = true, tinycast = true }
 local open = function(link)
-  return function() os.execute(string.format("open \"%s\"", link)) end
-end
-local alfred = function(link)
-  return function() os.execute(string.format("open %s", link)) end
-end
-local raycast = function(link)
-  -- raycast needs -g to keep current app as "active" for
-  -- pasting from emoji picker and window management
-  return function() os.execute(string.format("open -g %s", link)) end
-end
-local things = function(link)
-  return function() os.execute(string.format("open %s", link)) end
+  -- Pass the URL as one literal shell argument, including query strings.
+  local quoted = "'" .. link:gsub("'", "'\\''") .. "'"
+  local scheme = link:match("^([^:]+):")
+  local options = scheme and backgroundUrlSchemes[scheme:lower()] and "-g " or ""
+  return function() os.execute("open " .. options .. quoted) end
 end
 local text = function(s)
   return function() 
@@ -235,12 +230,6 @@ local function getActionAndLabel(s)
       hs.reload()
       hs.console.clearConsole()
     end, s
-  elseif startswith(s, "alfred://") then
-    return alfred(s), s
-  elseif startswith(s, "raycast://") then
-    return raycast(s), s
-  elseif startswith(s, "things:///") then
-    return things(s), s
   elseif startswith(s, "hs:") then
     return hs_run(postfix(s)), s
   elseif startswith(s, "menu:") then
@@ -315,6 +304,9 @@ local function getActionAndLabel(s)
       return move(rect(tonumber(x), tonumber(y), tonumber(w), tonumber(h))), s
     end
     return
+  elseif s:find("^[A-Za-z][A-Za-z0-9+%.%-]*:") then
+    -- Keep Hammerflow's own action prefixes above this generic URL fallback.
+    return open(s), s
   else
     return launch(s), s
   end

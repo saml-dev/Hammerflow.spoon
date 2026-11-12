@@ -74,6 +74,10 @@ spoon.Hammerflow.loadFirstValidTomlFile({
 ```
 
 ## Full Documentation
+URLs with any scheme are supported, including app links such as `tinycast://command/search-emoji`, `mailto:`, and `file://`. macOS opens them with the registered handler. Hammerflow's action prefixes (such as `cmd:` and `text:`) retain their existing behavior.
+
+Raycast and Tinycast URLs open in the background to preserve the current app's focus. Their schemes are listed in `backgroundUrlSchemes` in `init.lua`.
+
 All available options are demonstrated in [sample.toml](./sample.toml). I will create proper documentation soon.
 
 ## Quick start
